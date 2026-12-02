@@ -108,13 +108,21 @@ function renderAlerts(alerts, compared) {
   }
   for (const { service, comparison } of alerts) {
     const box = element("article", "", "signal");
+    const actions = element("div", "", "signal-actions");
+    actions.append(serviceLink(service, "Inspect " + service));
+    if (comparison.challenge) {
+      const button = element("button", "Challenge this alert", "challenge-trigger");
+      button.type = "button";
+      button.setAttribute("aria-haspopup", "dialog");
+      button.addEventListener("click", () => openAlertChallenge(service, comparison));
+      actions.append(button);
+    }
     box.append(
       element("strong", service + " errors are rising"),
       element("p", percent(comparison.prior_rate) + " → " + percent(comparison.recent_rate) + " (" + change(comparison.delta_pp) + ")"),
       element("p", "About " + number.format(comparison.excess_errors) + " more failed requests than expected at the prior rate.", "impact"),
-      serviceLink(service, "Inspect " + service)
+      actions
     );
-    if (comparison.challenge) box.append(alertChallenge(comparison.challenge, comparison));
     list.append(box);
   }
 }
@@ -130,30 +138,37 @@ function rateComparison(label, comparison) {
   return result;
 }
 
-function alertChallenge(challenge, comparison) {
-  const { removed_recent_date: recent, removed_prior_date: prior, without_worst_day: after, matched_days: days } = challenge;
-  const details = element("details", "", "challenge");
-  const body = element("div", "", "challenge-body");
+function openAlertChallenge(service, comparison) {
+  const { removed_recent_date: recent, removed_prior_date: prior, without_worst_day: after, matched_days: days } = comparison.challenge;
+  const dialog = get("challenge-dialog");
+  const content = get("challenge-content");
+  const summary = element("div", "", "challenge-summary");
   const comparisons = element("dl", "", "challenge-comparisons");
   comparisons.append(
     rateComparison("Original", comparison),
-    rateComparison("Without " + formatDate(recent), after)
+    rateComparison("Without worst day", after)
   );
   const verdict = after === null ? "Inconclusive" : after.worsening ? "Alert still holds" : "Alert falls below the threshold";
-  body.append(
-    element("p", verdict, "challenge-verdict"),
-    element("p", "Removed " + formatDate(recent) + " (highest error rate) and " + formatDate(prior) + " (matched weekday).", "challenge-note"),
-    comparisons,
-    challengeEvidence(days, recent)
+  const outcome = after === null ? "unknown" : after.worsening ? "holds" : "clears";
+  summary.append(
+    element("p", verdict, "challenge-verdict " + outcome),
+    element("p", "The check removes " + formatDate(recent) + ", the worst recent day, and " + formatDate(prior) + ", its matched weekday.", "challenge-note"),
+    comparisons
   );
-  details.append(element("summary", "Challenge this alert"), body);
-  return details;
+  show("challenge-title", "Challenge the " + service + " alert");
+  content.replaceChildren(summary, challengeEvidence(days, recent));
+  dialog.showModal();
+  content.scrollTop = 0;
 }
 
 function challengeEvidence(days, removedDate) {
-  const details = element("details", "", "challenge-evidence");
+  const evidence = element("section", "", "challenge-evidence");
   const table = element("table");
-  const caption = element("caption", "Failed requests / total requests");
+  const caption = element("caption");
+  caption.append(
+    element("strong", "Matched daily counts"),
+    element("span", "Failed requests / total requests")
+  );
   const header = element("thead");
   header.append(rowWithCells(["Prior week", "Latest week"].map((label) => {
     const cell = element("th", label);
@@ -171,8 +186,8 @@ function challengeEvidence(days, removedDate) {
     body.append(row);
   }
   table.append(caption, header, body);
-  details.append(element("summary", "View matched daily counts"), table);
-  return details;
+  evidence.append(table);
+  return evidence;
 }
 
 function challengeDay(date, { errors, requests }, removed) {

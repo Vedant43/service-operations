@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Daily traffic and reliability across your services.">
+  <title>Service Operations</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="/" aria-label="Service Operations home">
+        <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        Service Operations
+      </a>
+      <span id="snapshot" class="snapshot" hidden></span>
+    </div>
+  </header>
+  <main class="shell">
+    <div class="intro">
+      <h1>Operations overview</h1>
+      <p>See where errors are rising and which service to investigate first.</p>
+    </div>
+    <form id="filters" class="filters" hidden>
+      <label>Service<select id="service" name="service"><option value="">All services</option></select></label>
+      <label>From<input required type="date" id="start" name="start"></label>
+      <label>To<input required type="date" id="end" name="end"></label>
+      <label class="search">Search services<input type="search" id="search" name="q" placeholder="e.g. payments"></label>
+      <button class="primary" type="submit">Apply filters</button>
+      <button class="plain" id="reset" type="button">Reset</button>
+    </form>
+    <p id="status" class="status" role="status">Loading usage data…</p>
+    <div id="dashboard" hidden>
+      <div class="metrics" aria-label="Key metrics">
+        <section class="card metric">
+          <h2><span class="metric-icon traffic" aria-hidden="true">▥</span>Requests</h2>
+          <strong id="requests"></strong>
+          <p id="requests-note"></p>
+        </section>
+        <section class="card metric">
+          <h2><span class="metric-icon reliability" aria-hidden="true">%</span>Error rate</h2>
+          <strong id="rate"></strong>
+          <p id="rate-note"></p>
+        </section>
+        <section class="card metric">
+          <h2><span class="metric-icon warning" aria-hidden="true">!</span>Services to review</h2>
+          <strong id="review-count"></strong>
+          <p id="review-note"></p>
+        </section>
+      </div>
+      <div class="analytics">
+        <section class="card trend" aria-labelledby="trend-title">
+          <div class="panel-head">
+            <div>
+              <h2 id="trend-title">Daily trend</h2>
+              <p id="trend-range"></p>
+            </div>
+            <div class="switch" role="group" aria-label="Chart metric">
+              <button type="button" data-metric="error_rate" aria-pressed="true">Error rate</button>
+              <button type="button" data-metric="requests" aria-pressed="false">Requests</button>
+            </div>
+          </div>
+          <div class="chart-wrap">
+            <canvas id="chart" aria-hidden="true"></canvas>
+            <div id="chart-tip" class="chart-tip" aria-hidden="true" hidden></div>
+          </div>
+          <div class="chart-footer">
+            <span><i class="key-line"></i> <span id="legend">Observed error rate</span></span>
+            <span id="gap-key" hidden><i class="key-gap"></i> Incomplete coverage</span>
+          </div>
+          <details class="daily-details">
+            <summary>View daily values</summary>
+            <div class="table-wrap">
+              <table aria-label="Daily values">
+                <thead><tr><th>Date</th><th>Requests</th><th>Errors</th><th>Error rate</th><th>Coverage</th></tr></thead>
+                <tbody id="daily-rows"></tbody>
+              </table>
+            </div>
+          </details>
+        </section>
+        <section class="card attention" aria-labelledby="attention-title">
+          <div class="panel-head">
+            <div>
+              <h2 id="attention-title">Needs attention</h2>
+              <p>Latest 7 days vs. the prior 7</p>
+            </div>
+          </div>
+          <div id="alerts" class="alerts"></div>
+          <details class="alert-rule">
+            <summary>How alerts work</summary>
+            <p>A service is flagged when its error rate rises by at least 0.50 percentage points and its latest week has at least 25 more errors than expected at the prior rate. The comparison needs at least five matched days with traffic.</p>
+          </details>
+        </section>
+      </div>
+
+      <section class="card breakdown" aria-labelledby="breakdown-title">
+        <div class="panel-head">
+          <div>
+            <h2 id="breakdown-title">Service breakdown</h2>
+            <p>Sorted by failed requests. Select a service to drill in.</p>
+          </div>
+          <span id="service-count" class="count"></span>
+        </div>
+        <div class="table-wrap" tabindex="0" role="region" aria-label="Service breakdown table">
+          <table>
+            <thead><tr><th scope="col">Service</th><th scope="col">Requests</th><th scope="col">Failed requests</th><th scope="col">Error rate</th><th scope="col">7-day change</th><th scope="col">Coverage</th></tr></thead>
+            <tbody id="service-rows"></tbody>
+          </table>
+        </div>
+      </section>
+      <details class="quality">
+        <summary id="quality-summary">Data quality</summary>
+        <div id="quality-details"></div>
+      </details>
+    </div>
+  </main>
+</body>
+</html>

@@ -48,3 +48,9 @@ Example request:
 ```
 
 All filters are optional. Dates are inclusive, and `q` matches part of a service name.
+
+## Deploy the demo
+
+In Render, create a Blueprint from the repository's `main` branch. It uses `render.yaml` to run the tests and start the Python service. Open the generated Render URL to check the dashboard and API before connecting a domain.
+
+In the service's **Settings → Custom Domains**, add `ops.vedantsuthar.in`. In Hostinger DNS, add a CNAME named `ops` pointing to the exact hostname Render provides. Then verify the custom domain in Render.

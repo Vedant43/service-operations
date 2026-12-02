@@ -64,14 +64,15 @@ class Handler(BaseHTTPRequestHandler):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", default=8000, type=int)
     parser.add_argument("--data", default=ROOT / "service-usage.json", type=Path)
     args = parser.parse_args()
     with args.data.open(encoding="utf-8") as source:
         dataset = clean(json.load(source))
     handler = partial(Handler, dataset=dataset)
-    with ThreadingHTTPServer(("127.0.0.1", args.port), handler) as server:
-        print(f"Service Operations is running at http://127.0.0.1:{server.server_port}", flush=True)
+    with ThreadingHTTPServer((args.host, args.port), handler) as server:
+        print(f"Service Operations is running at http://{args.host}:{server.server_port}", flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

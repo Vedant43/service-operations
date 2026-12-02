@@ -120,64 +120,68 @@ function renderAlerts(alerts, compared) {
 }
 
 function rateComparison(label, comparison) {
-  const card = element("div", "", "challenge-result");
-  card.append(
-    element("span", label),
+  const result = element("div", "", "challenge-result");
+  const values = element("dd", "", "challenge-values");
+  values.append(
     element("strong", comparison ? percent(comparison.prior_rate) + " → " + percent(comparison.recent_rate) : "Too few matched days"),
     element("span", comparison ? change(comparison.delta_pp) + " · " + plural(comparison.paired_days, "matched day") : "At least 5 are required")
   );
-  return card;
+  result.append(element("dt", label), values);
+  return result;
 }
 
 function alertChallenge(challenge, comparison) {
   const { removed_recent_date: recent, removed_prior_date: prior, without_worst_day: after, matched_days: days } = challenge;
   const details = element("details", "", "challenge");
-  const comparisons = element("div", "", "challenge-comparisons");
+  const body = element("div", "", "challenge-body");
+  const comparisons = element("dl", "", "challenge-comparisons");
   comparisons.append(
-    rateComparison("Original comparison", comparison),
-    rateComparison("After removing the worst day", after)
+    rateComparison("Original", comparison),
+    rateComparison("Without " + formatDate(recent), after)
   );
   const verdict = after === null ? "Inconclusive" : after.worsening ? "Alert still holds" : "Alert falls below the threshold";
-  const explanation = "Removed " + formatDate(recent) + ", the latest week’s highest error-rate day, and " + formatDate(prior) + ", its match in the prior week.";
-  details.append(
-    element("summary", "Challenge this alert"),
-    element("p", "Would one bad day explain this alert?", "challenge-question"),
-    comparisons,
+  body.append(
     element("p", verdict, "challenge-verdict"),
-    element("p", explanation),
+    element("p", "Removed " + formatDate(recent) + " (highest error rate) and " + formatDate(prior) + " (matched weekday).", "challenge-note"),
+    comparisons,
     challengeEvidence(days, recent)
   );
+  details.append(element("summary", "Challenge this alert"), body);
   return details;
 }
 
 function challengeEvidence(days, removedDate) {
   const details = element("details", "", "challenge-evidence");
-  const wrap = element("div", "", "table-wrap");
-  wrap.tabIndex = 0;
-  wrap.setAttribute("role", "region");
-  wrap.setAttribute("aria-label", "Matched daily counts");
   const table = element("table");
+  const caption = element("caption", "Failed requests / total requests");
   const header = element("thead");
-  header.append(rowWithCells(["Prior day", "Latest day", "Prior errors / requests", "Latest errors / requests"].map((label) => {
+  header.append(rowWithCells(["Prior week", "Latest week"].map((label) => {
     const cell = element("th", label);
     cell.scope = "col";
     return cell;
   })));
-  const counts = ({ errors, requests }) => number.format(errors) + " / " + number.format(requests);
   const body = element("tbody");
   for (const day of days) {
     const removed = day.recent_date === removedDate;
     const row = rowWithCells([
-      formatDate(day.prior_date), formatDate(day.recent_date) + (removed ? " (removed)" : ""),
-      counts(day.prior), counts(day.recent),
+      challengeDay(day.prior_date, day.prior, removed),
+      challengeDay(day.recent_date, day.recent, removed),
     ]);
     if (removed) row.classList.add("removed-day");
     body.append(row);
   }
-  table.append(header, body);
-  wrap.append(table);
-  details.append(element("summary", "View matched daily counts"), wrap);
+  table.append(caption, header, body);
+  details.append(element("summary", "View matched daily counts"), table);
   return details;
+}
+
+function challengeDay(date, { errors, requests }, removed) {
+  const cell = element("td");
+  cell.append(
+    element("span", formatDate(date) + (removed ? " (removed)" : ""), "evidence-date"),
+    element("span", number.format(errors) + " / " + number.format(requests), "evidence-count")
+  );
+  return cell;
 }
 
 function rowWithCells(cells) {

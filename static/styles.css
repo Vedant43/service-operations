@@ -53,7 +53,7 @@ select { min-width: 156px; appearance: none; padding-right: 32px; background: li
 .warning { background: var(--alert-light); color: var(--alert); }
 .metric strong { display: block; margin-block: 7px 1px; font-size: clamp(1.8rem, 4vw, 2.25rem); letter-spacing: -.055em; line-height: 1.15; font-variant-numeric: tabular-nums; }
 .metric p, .panel-head p { color: var(--muted); font-size: .875rem; }
-.analytics { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 16px; margin-bottom: 16px; }
+.analytics { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; gap: 16px; margin-bottom: 16px; }
 .panel-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; padding: 18px 20px 12px; }
 .panel-head h2 { font-size: 1.1rem; letter-spacing: -.02em; }
 .panel-head p { margin-top: 2px; }
@@ -73,17 +73,70 @@ canvas { display: block; width: 100%; height: 100%; }
 .signal strong { display: block; margin-bottom: 4px; }
 .signal p { font-size: .875rem; color: #592d36; }
 .signal .impact { margin-block: 6px; }
-.challenge { margin-top: 10px; border-top: 1px solid #efd4dc; padding-top: 9px; font-size: .875rem; }
-.challenge > summary { color: var(--accent); font-weight: 700; }
-.challenge .challenge-question { margin-block: 8px; color: var(--ink); }
-.challenge-comparisons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
-.challenge-result { padding: 8px; background: var(--surface); border: 1px solid #efd4dc; border-radius: 7px; color: var(--muted); }
-.challenge-result strong { margin-block: 3px; color: var(--ink); font-variant-numeric: tabular-nums; }
-.challenge .challenge-verdict { margin-top: 9px; color: var(--ink); font-weight: 750; }
-.challenge-evidence { margin-top: 8px; }
-.challenge-evidence .table-wrap { margin-top: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
-.challenge-evidence th, .challenge-evidence td { padding: 6px 8px; }
-.challenge-evidence .removed-day { background: var(--alert-light); }
+.challenge {
+  container-type: inline-size;
+  margin-top: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  font-size: .875rem;
+}
+.challenge > summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  color: var(--accent);
+  font-weight: 700;
+  list-style: none;
+}
+.challenge > summary::-webkit-details-marker { display: none; }
+.challenge > summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  margin-right: 3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.challenge[open] > summary::after { transform: rotate(225deg); }
+.challenge > summary:hover, .challenge[open] > summary { background: #f7f5ff; }
+.challenge-body { border-top: 1px solid var(--line); padding: 10px 11px; }
+.challenge .challenge-verdict { color: var(--ink); font-weight: 750; }
+.challenge .challenge-note { margin-top: 3px; color: var(--muted); }
+.challenge-comparisons { margin: 10px 0 0; border-block: 1px solid var(--line); }
+.challenge-result {
+  display: grid;
+  align-items: baseline;
+  gap: 2px 8px;
+  padding-block: 7px;
+  color: var(--muted);
+}
+@container (min-width: 260px) {
+  .challenge-result { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); }
+}
+.challenge-result + .challenge-result { border-top: 1px solid var(--line); }
+.challenge-values { margin: 0; }
+.challenge-values strong { margin: 0; color: var(--ink); font-variant-numeric: tabular-nums; }
+.challenge-values span { font-size: .8125rem; }
+.challenge-evidence > summary { padding-block: 8px 2px; color: var(--accent); font-weight: 650; }
+.challenge-evidence table { table-layout: fixed; font-size: .8125rem; }
+.challenge-evidence caption { padding-block: 6px; color: var(--muted); text-align: left; }
+.challenge-evidence th, .challenge-evidence td {
+  padding: 5px 7px;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.evidence-date, .evidence-count { display: block; }
+.evidence-date { font-weight: 650; }
+.evidence-count { color: var(--muted); }
+.challenge-evidence .removed-day { background: #f7f5ff; }
 .service-link { border: 0; padding: 0; background: transparent; color: var(--accent); text-align: left; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .service-link:hover { color: #302099; }
 .alert-rule p { margin-top: 7px; }

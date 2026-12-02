@@ -73,6 +73,17 @@ canvas { display: block; width: 100%; height: 100%; }
 .signal strong { display: block; margin-bottom: 4px; }
 .signal p { font-size: .875rem; color: #592d36; }
 .signal .impact { margin-block: 6px; }
+.challenge { margin-top: 10px; border-top: 1px solid #efd4dc; padding-top: 9px; font-size: .875rem; }
+.challenge > summary { color: var(--accent); font-weight: 700; }
+.challenge .challenge-question { margin-block: 8px; color: var(--ink); }
+.challenge-comparisons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+.challenge-result { padding: 8px; background: var(--surface); border: 1px solid #efd4dc; border-radius: 7px; color: var(--muted); }
+.challenge-result strong { margin-block: 3px; color: var(--ink); font-variant-numeric: tabular-nums; }
+.challenge .challenge-verdict { margin-top: 9px; color: var(--ink); font-weight: 750; }
+.challenge-evidence { margin-top: 8px; }
+.challenge-evidence .table-wrap { margin-top: 5px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; }
+.challenge-evidence th, .challenge-evidence td { padding: 6px 8px; }
+.challenge-evidence .removed-day { background: var(--alert-light); }
 .service-link { border: 0; padding: 0; background: transparent; color: var(--accent); text-align: left; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .service-link:hover { color: #302099; }
 .alert-rule p { margin-top: 7px; }

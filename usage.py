@@ -93,39 +93,65 @@ def clean(raw):
 
 
 def totals(rows):
-    requests = sum(row["requests"] for row in rows)
-    errors = sum(row["errors"] for row in rows)
+    requests = 0
+    errors = 0
+    for row in rows:
+        requests += row["requests"]
+        errors += row["errors"]
     return {
         "requests": requests, "errors": errors,
         "error_rate": 100 * errors / requests if requests else None,
     }
 
 
-def compare_weeks(rows, start, end):
-    if end - start < timedelta(days=13):
+def summarize_comparison(days):
+    if len(days) < 5:
         return None
-    by_key = {(row["date"], row["region"]): row for row in rows if row["requests"] > 0}
-    regions = sorted({region for _, region in by_key})
-    recent, prior = [], []
-    paired_days = set()
-    for day in days_between(end - timedelta(days=6), end):
-        for region in regions:
-            latest = by_key.get((day.isoformat(), region))
-            earlier = by_key.get(((day - timedelta(days=7)).isoformat(), region))
-            if latest and earlier:
-                recent.append(latest)
-                prior.append(earlier)
-                paired_days.add(day)
-    if len(paired_days) < 5:
-        return None
-    latest, earlier = totals(recent), totals(prior)
+    latest = totals(day["recent"] for day in days)
+    earlier = totals(day["prior"] for day in days)
     delta = latest["error_rate"] - earlier["error_rate"]
     excess = latest["errors"] - latest["requests"] * earlier["error_rate"] / 100
     return {
         "recent_rate": latest["error_rate"], "prior_rate": earlier["error_rate"],
-        "delta_pp": delta, "paired_days": len(paired_days),
+        "delta_pp": delta, "paired_days": len(days),
         "excess_errors": round(excess), "worsening": delta >= 0.5 and excess >= 25,
     }
+
+
+def compare_weeks(rows, start, end):
+    if end - start < timedelta(days=13):
+        return None
+
+    by_date = defaultdict(dict)
+    for row in rows:
+        if row["requests"] > 0:
+            by_date[row["date"]][row["region"]] = row
+
+    days = []
+    for day in days_between(end - timedelta(days=6), end):
+        recent_date = day.isoformat()
+        prior_date = (day - timedelta(days=7)).isoformat()
+        recent = by_date.get(recent_date, {})
+        prior = by_date.get(prior_date, {})
+        regions = recent.keys() & prior.keys()
+        if regions:
+            days.append({
+                "recent_date": recent_date, "prior_date": prior_date,
+                "recent": totals(recent[region] for region in regions),
+                "prior": totals(prior[region] for region in regions),
+            })
+
+    comparison = summarize_comparison(days)
+    if comparison and comparison["worsening"]:
+        # Use the observed recent rate on matched traffic. Ties pick the earliest day.
+        worst = max(days, key=lambda day: day["recent"]["error_rate"])
+        comparison["challenge"] = {
+            "removed_recent_date": worst["recent_date"],
+            "removed_prior_date": worst["prior_date"],
+            "without_worst_day": summarize_comparison([day for day in days if day is not worst]),
+            "matched_days": days,
+        }
+    return comparison
 
 
 def dashboard(rows, meta, start, end, service="", search=""):

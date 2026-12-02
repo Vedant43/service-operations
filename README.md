@@ -10,7 +10,7 @@ With Python 3.10 or newer, run this from the repository root. There are no packa
 python3 app.py
 ```
 
-Open [localhost:8000](http://127.0.0.1:8000). Use `--port 8001` if port 8000 is in use. Run the two data tests with `python3 -m unittest -v`.
+Open [localhost:8000](http://127.0.0.1:8000). Use `--port 8001` if port 8000 is in use. Run the data tests with `python3 -m unittest -v`.
 
 ## What the dashboard shows
 
@@ -21,6 +21,12 @@ Open [localhost:8000](http://127.0.0.1:8000). Use `--port 8001` if port 8000 is 
 In the supplied snapshot, **search** is the only flagged service. Its error rate rose from **0.84% to 2.70%** across those two weeks, about **29,009** more failed requests than expected at its prior rate.
 
 The service, date, and name filters apply to the cards, alerts, chart, and table. The breakdown ranks services by failed requests. The daily chart also has a table of the underlying values.
+
+## Challenge an alert
+
+In **Needs attention**, open **Challenge this alert** under `search`. The original comparison is **0.84% to 2.70%**. With October 30 and its October 23 match removed, it is **0.77% to 2.50%**. The alert still holds across the six remaining matched days. **View matched daily counts** shows the requests and failures behind both calculations.
+
+The check removes the matched day with the highest recent error rate and reruns the same alert rule. With fewer than five pairs left, the result is inconclusive. A synthetic one-day spike exposed why both comparisons matter. It met the original weekly threshold but fell below it when the spike and its matched weekday were removed. The tests also cover sparse data and a large percentage jump caused by a single failure on tiny traffic.
 
 ## Data decisions
 

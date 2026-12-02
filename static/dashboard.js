@@ -61,7 +61,7 @@ async function load(initial = false) {
   show("status", "Loading usage data…");
   try {
     const query = initial ? "" : new URLSearchParams(new FormData(form)).toString();
-    const response = await fetch("/api/usage?" + query, { signal: request.signal });
+    const response = await fetch("/api/usage?" + query, { signal: request.signal, cache: "no-store" });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
     if (!meta) init(result.meta);
@@ -112,9 +112,9 @@ function renderAlerts(alerts, compared) {
       element("strong", service + " errors are rising"),
       element("p", percent(comparison.prior_rate) + " → " + percent(comparison.recent_rate) + " (" + change(comparison.delta_pp) + ")"),
       element("p", "About " + number.format(comparison.excess_errors) + " more failed requests than expected at the prior rate.", "impact"),
-      serviceLink(service, "Inspect " + service),
-      alertChallenge(comparison)
+      serviceLink(service, "Inspect " + service)
     );
+    if (comparison.challenge) box.append(alertChallenge(comparison.challenge, comparison));
     list.append(box);
   }
 }
@@ -129,8 +129,8 @@ function rateComparison(label, comparison) {
   return card;
 }
 
-function alertChallenge(comparison) {
-  const { removed_recent_date: recent, removed_prior_date: prior, without_worst_day: after, matched_days: days } = comparison.challenge;
+function alertChallenge(challenge, comparison) {
+  const { removed_recent_date: recent, removed_prior_date: prior, without_worst_day: after, matched_days: days } = challenge;
   const details = element("details", "", "challenge");
   const comparisons = element("div", "", "challenge-comparisons");
   comparisons.append(
